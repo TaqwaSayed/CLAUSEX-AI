@@ -1,53 +1,110 @@
-# CLAUSEX AI — Backend & AI Engineering
+# CLAUSEX AI — Freelance Contract & Scope Auditor
 
-A handover-ready backend for the CLAUSEX AI freelance contract and SOW auditor.
+A full-stack multi-agent AI web application that helps freelancers and project owners review client contracts and Statements of Work (SOW). It extracts structured clauses, cross-checks terms against reference policies using RAG-lite, runs a bounded Feedback Loop, drafts alternative redline clauses, and enforces safety guardrails with a Human-in-the-Loop approval gate.
 
-## Included
-- FastAPI REST API and interactive Swagger docs
-- Three specialized agents: Extractor, Risk & Pricing Auditor, Negotiation & Redline Drafter
-- Bounded Feedback Loop orchestrator
-- Structured Agent Activity Log and handoff events
-- RAG-lite retrieval over uploaded reference documents (TF-IDF/cosine similarity, with lexical fallback)
-- Input validation, human-approval threshold, and untrusted-document guardrails
-- SQLite persistence for analyses, events, references, and approval records
-- PDF, DOCX, TXT, and Markdown ingestion
-- Automated tests, demo contracts, API contract, architecture notes, and sequential handover checklist
+> **Disclaimer:** CLAUSEX AI is an academic assistance and issue-spotting tool, not a substitute for a qualified lawyer or formal legal advice.
 
-## Important scope note
-This is an academic issue-spotting prototype, not legal advice. The default agents are deterministic and run without a paid API key so that the demo is reproducible. A future LLM provider can be added behind the agent interfaces without changing the frontend API contract.
+---
 
-## Requirements
-Python 3.10+
+## Project Structure
 
-## Run
+- `CLAUSEX_AI_Backend/` — Python + FastAPI backend, 3 deterministic agents (`Extractor`, `Auditor`, `Drafter`), bounded Feedback Loop orchestrator, TF-IDF RAG-lite retrieval, SQLite persistence, and guardrails.
+- `CLAUSEX_AI_Frontend/` — React + TypeScript + Tailwind CSS + Framer Motion + Three.js 3D interactive multi-agent UI (Light/Dark mode + English/Arabic RTL support).
+
+---
+
+## Prerequisites (Install Once)
+
+Before running the project on a new machine, make sure you have:
+1. **Python 3.10+** — check with `python --version`
+2. **Node.js 18+ (LTS)** — check with `node -v` and `npm -v`
+
+---
+
+## How to Run the Project (Step-by-Step)
+
+You need **two terminals** running at the same time (one for the Backend, one for the Frontend).
+
+### Step 1: Clone or Download the Repository
 ```bash
+git clone https://github.com/FatmaElZahraa692/CLAUXSEX-AI----Freelance-Contract-Scope-Auditor-Feedback-Loop-Architecture.git
+cd "CLAUXSEX-AI----Freelance-Contract-Scope-Auditor-Feedback-Loop-Architecture"
+```
+
+---
+
+### Step 2: Start the Backend (`CLAUSEX_AI_Backend`)
+
+Open **Terminal 1 (PowerShell on Windows)**:
+
+```powershell
+cd CLAUSEX_AI_Backend
 python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-Open http://127.0.0.1:8000/docs and http://127.0.0.1:8000/health
-
-## Demo workflow
-1. Upload a reference file to `POST /api/v1/documents/references`.
-2. Upload a contract to `POST /api/v1/analyses`.
-3. Read the result from the response or `GET /api/v1/analyses/{analysis_id}`.
-4. Read the Agent Activity Log from `GET /api/v1/analyses/{analysis_id}/events`.
-5. If approval is required, record a human decision using `POST /api/v1/analyses/{analysis_id}/approval`.
-
-## Test
-```bash
-pytest -q
+python -m uvicorn app.main:app --reload
 ```
 
-## Configuration
-Copy `.env.example` to `.env` if you want to change database, retry, upload, or approval settings.
+> **macOS / Linux:** replace the activation line with `source .venv/bin/activate`.
+>
+> **Windows PowerShell tip:** If `Activate.ps1` is blocked by execution policy, run:
+> `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
+> then run `.\.venv\Scripts\Activate.ps1` again.
 
-## Limitations and deployment notes
-- Scanned/image-only PDFs need OCR; OCR is not included.
-- Similarity retrieval is lightweight and does not constitute legal interpretation.
-- The analysis endpoint is synchronous; the frontend should show a loading state.
-- Agent events are safe task/status summaries, not hidden model reasoning.
-- Restrict CORS origins to the deployed frontend before production.
-- Human approval records a decision; the backend does not sign, send, or modify contracts.
+When the backend starts successfully, you can verify it at:
+- Health check: `http://127.0.0.1:8000/health`
+- Interactive API docs (Swagger): `http://127.0.0.1:8000/docs`
+
+---
+
+### Step 3: Start the Frontend (`CLAUSEX_AI_Frontend`)
+
+Keep Terminal 1 running, and open **Terminal 2 (PowerShell)**:
+
+```powershell
+cd CLAUSEX_AI_Frontend
+npm install
+npm run dev
+```
+
+*(Optional)* Copy `.env.example` to `.env` inside `CLAUSEX_AI_Frontend/` if you change the backend URL from `http://127.0.0.1:8000`. By default, Vite proxies `/api` and `/health` to `http://127.0.0.1:8000`.
+
+Open the app in your browser at:
+**`http://localhost:5173`**
+
+---
+
+## Quick Demo Walkthrough
+
+1. Check the top-right status badge — it should say **`FastAPI Connected`**.
+2. In **Reference Knowledge Base** (bottom-left), click **Add Policy** and upload the sample policies from `CLAUSEX_AI_Backend/sample_documents/`:
+   - `payment_policy.md`
+   - `pricing_policy.md`
+3. In **Analyze Contract / SOW** (top-left), either:
+   - Upload `good_contract.txt` or `risky_contract.txt` from `CLAUSEX_AI_Backend/sample_documents/` (or any `.pdf`, `.docx`, `.txt`, `.md` file), **or**
+   - Click **`Test Good Contract`** / **`Test Risky + Injection`** for a 1-click demo.
+4. *(Optional)* Enter **Additional Hours** > `5` or **Additional USD** > `500` to trigger the **Human Approval Gate**, then open **Risk Dashboard** to approve or reject the scope change.
+5. Watch the **3D Robot Agents** (`NEXUS-01`, `AEGIS-02`, `LEXIS-03`) animate and interact, then explore:
+   - **Agents & Timeline** (handoffs, feedback loops, guardrails)
+   - **Contract Viewer** (extracted terms & highlighted evidence)
+   - **Risk Dashboard** (score gauge, RAG-lite excerpts, human approval)
+   - **Redline Drafts** (side-by-side suggested wording)
+   - **Reports & Analytics** (history & Markdown/JSON/Print export)
+6. Use the top bar buttons anytime to switch between **Dark / Light Mode** and **English / العربية (RTL)**.
+
+---
+
+## Running Automated Tests
+
+**Backend tests (11 tests):**
+```powershell
+cd CLAUSEX_AI_Backend
+python -m pytest -q
+```
+
+**Frontend tests & production build (4 tests):**
+```powershell
+cd CLAUSEX_AI_Frontend
+npm test
+npm run build
+```
